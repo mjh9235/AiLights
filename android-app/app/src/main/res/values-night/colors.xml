@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="google_blue">#8AB4F8</color>
+    <color name="google_red">#F28B82</color>
+    <color name="google_yellow">#FDD663</color>
+    <color name="google_green">#81C995</color>
+
+    <color name="primary_blue">#4285F4</color>
+    <color name="primary_dark">#F1F5F9</color>
+    <color name="surface_bg">#0B0F19</color>
+    <color name="card_surface">#D9161B26</color>
+    <color name="card_inner">#BF1E2636</color>
+    <color name="card_stroke">#33CBD5E1</color>
+    <color name="text_primary">#F1F5F9</color>
+    <color name="text_secondary">#CBD5E1</color>
+    <color name="danger_red">#EA4335</color>
+    <color name="success_green">#34A853</color>
+    <color name="lock_bg">#020617</color>
+</resources>

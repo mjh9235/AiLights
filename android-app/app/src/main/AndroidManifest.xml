@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 크롬북(키보드/트랙패드) 및 터치스크린 없는 기기 호환 -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <!-- 네트워크 및 백그라운드 실시간 동기화 권한 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.REORDER_TASKS" />
+
+    <!-- 우측 상단 '항상 위' 오버레이 위젯 및 잠금 차단용 권한 -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/ic_launcher_traffic"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_launcher_traffic"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AiTrafficLight"
+        android:usesCleartextTraffic="false">
+
+        <!-- Google Admin Console(관리형 크롬북) 원격 설정 배포 지원 -->
+        <meta-data
+            android:name="android.content.APP_RESTRICTIONS"
+            android:resource="@xml/app_restrictions" />
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:resizeableActivity="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.TeacherDashboardActivity"
+            android:exported="false"
+            android:label="@string/teacher_mode_title"
+            android:resizeableActivity="true" />
+
+        <!-- 크롬북 잠금모드 전체화면 액티비티 (Android Lock Task / Screen Pinning 지원) -->
+        <activity
+            android:name=".ui.LockScreenActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:lockTaskMode="if_whitelisted"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.AiTrafficLight.LockScreen" />
+
+        <!-- 학생 크롬북 실시간 감시 포그라운드 서비스 -->
+        <service
+            android:name=".service.ClassroomSyncService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- 크롬북 부팅 시 자동 실행 리시버 -->
+        <receiver
+            android:name=".service.BootReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+</manifest>

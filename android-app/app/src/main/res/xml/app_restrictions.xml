@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<restrictions xmlns:android="http://schemas.android.com/apk/res/android">
+    <restriction
+        android:key="firebase_database_url"
+        android:title="@string/restriction_db_url_title"
+        android:description="@string/restriction_db_url_desc"
+        android:restrictionType="string" />
+    <restriction
+        android:key="default_class_code"
+        android:title="@string/restriction_class_code_title"
+        android:description="@string/restriction_class_code_desc"
+        android:restrictionType="string" />
+</restrictions>

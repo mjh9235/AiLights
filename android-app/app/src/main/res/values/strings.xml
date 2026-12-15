@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">인공지능 신호등</string>
+    <string name="teacher_mode_title">인공지능 신호등 (교사용)</string>
+    <string name="notification_channel_name">인공지능 신호등 수업 연동</string>
+    <string name="notification_channel_desc">교사의 수업 시작, 신호등 변경, 타이머 및 잠금모드를 실시간으로 수신합니다.</string>
+    <string name="restriction_db_url_title">Firebase Realtime Database URL</string>
+    <string name="restriction_db_url_desc">학교에서 사용하는 Firebase Realtime Database 주소 (예: https://xxx.firebasedatabase.app)</string>
+    <string name="restriction_class_code_title">기본 구글 클래스룸 초대코드</string>
+    <string name="restriction_class_code_desc">선택사항: 학생 기기에 미리 채워둘 클래스 초대코드</string>
+</resources>

@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "properties": {
+    "firebaseDatabaseUrl": {
+      "title": "Firebase Realtime Database URL",
+      "description": "학교에서 사용하는 Firebase Realtime Database 주소",
+      "type": "string"
+    },
+    "defaultClassCode": {
+      "title": "기본 구글 클래스룸 초대코드",
+      "type": "string"
+    }
+  }
+}

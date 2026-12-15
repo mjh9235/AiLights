@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💻 크롬북 학생 앱 시뮬레이터 - 인공지능 신호등</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.cdnfonts.com/css/google-sans" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen relative overflow-hidden">
+
+    <div class="siri-silver-bg" aria-hidden="true">
+        <div class="siri-orb siri-orb-1"></div>
+        <div class="siri-orb siri-orb-2"></div>
+        <div class="siri-orb siri-orb-3"></div>
+    </div>
+
+    <div class="max-w-3xl mx-auto pt-10 px-5">
+        <div class="glass-card rounded-3xl p-7">
+            <div class="flex items-center justify-between gap-2 mb-5">
+                <div>
+                    <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#34A853]/15 text-[#34A853]">크롬북 학생 앱 시뮬레이터 (교사 테스트용)</span>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-main mt-2">학생 크롬북 화면 미리보기</h1>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="themeToggleBtn" onclick="toggleTheme()" class="px-3 py-1.5 rounded-full text-xs font-bold btn-g-silver">🌙 다크모드</button>
+                    <button id="studentLogoutBtn" onclick="logoutStudentUiOnly()" class="hidden px-3 py-1.5 rounded-full text-xs font-bold bg-slate-500/15 text-sub">UI 로그아웃 (백그라운드 유지)</button>
+                </div>
+            </div>
+
+            <!-- 학생 로그인 / 최초 등록 영역 -->
+            <div id="authBox" class="glass-inner rounded-2xl p-5 mb-4">
+                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/5 dark:bg-white/5 mb-4">
+                    <button id="sTabFirst" onclick="switchSTab('first')" class="py-2 rounded-lg text-xs font-extrabold btn-g-blue">최초 로그인 (학번+이름+PIN)</button>
+                    <button id="sTabReturn" onclick="switchSTab('return')" class="py-2 rounded-lg text-xs font-extrabold text-sub">기존 학생 로그인</button>
+                </div>
+
+                <form onsubmit="handleStudentAuth(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input id="sId" type="text" required placeholder="학번 (예: 30201)" class="px-3 py-2.5 rounded-xl text-sm themed-input">
+                    <input id="sName" type="text" required placeholder="이름 (예: 홍길동)" class="px-3 py-2.5 rounded-xl text-sm themed-input">
+                    <input id="sPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="4자리 PIN" class="px-3 py-2.5 rounded-xl text-sm font-mono themed-input">
+                    <button type="submit" id="sSubmitBtn" class="sm:col-span-3 py-2.5 rounded-xl btn-g-blue font-extrabold text-sm shadow">
+                        등록하고 로그인
+                    </button>
+                </form>
+                <p id="sAuthMsg" class="text-xs font-bold text-[#EA4335] mt-2"></p>
+            </div>
+
+            <!-- 로그인 후 수업코드 추가 영역 -->
+            <div id="enrolledBox" class="hidden glass-inner rounded-2xl p-5 mb-4">
+                <div class="flex items-center justify-between mb-3">
+                    <p id="studentLabel" class="text-sm font-extrabold text-main">-</p>
+                    <span class="text-[11px] font-bold text-[#34A853]">● 로그아웃해도 우측 상단 자동 고정 유지</span>
+                </div>
+                <form onsubmit="addClassCode(event)" class="flex gap-2 mb-3">
+                    <input id="addCodeInput" type="text" required placeholder="교사가 등록한 수업코드 입력" class="flex-1 px-3 py-2 rounded-xl text-sm font-mono themed-input">
+                    <button type="submit" class="px-4 py-2 rounded-xl btn-g-green text-xs font-extrabold">수업코드 추가</button>
+                </form>
+                <div id="codeChips" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <textarea class="w-full h-36 p-4 rounded-2xl text-sm themed-input" placeholder="학생이 크롬북에서 과제를 수행하는 화면 영역... (교사가 수업을 시작하면 로그인 여부와 무관하게 우측 최상단에 신호등과 타이머가 고정됩니다)"></textarea>
+        </div>
+    </div>
+
+    <!-- 우측 최상단 고정 위젯 (드래그/닫기 불가 - 로그인 여부 무관 자동 표시) -->
+    <aside id="floatingWidget" class="hidden fixed top-3 right-3 z-40 glass-modal rounded-2xl p-2.5 w-[124px] flex flex-col items-center select-none">
+        <div id="miniClassLabel" class="text-[10px] font-extrabold text-[#4285F4] mb-1 truncate w-full text-center">🚦 AI 신호등</div>
+        <div class="traffic-body mini flex flex-col items-center rounded-full mb-1.5">
+            <div id="miniRed" class="light red"></div>
+            <div id="miniYellow" class="light yellow"></div>
+            <div id="miniGreen" class="light green"></div>
+        </div>
+        <div id="miniTimer" class="text-lg font-extrabold text-main tabular-nums tracking-wider">00:00</div>
+        <div id="miniLightHint" class="text-[10px] font-bold text-sub mt-0.5 text-center leading-tight">수업 진행중</div>
+    </aside>
+
+    <!-- 교사 전용 해제 크롬북 잠금모드 (학생 측 해제 버튼 없음) -->
+    <div id="lockOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/98 text-white flex-col items-center justify-center p-6 text-center select-none">
+        <div class="text-6xl mb-4 animate-bounce">🔒</div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold mb-3">크롬북 화면 제어 차단</h2>
+        <p id="lockOverlayMsg" class="text-base sm:text-lg text-slate-300 max-w-md mb-8">설정된 시간이 종료되었습니다. 선생님의 안내를 기다려 주세요.</p>
+        <div class="px-5 py-2.5 rounded-full bg-white/10 border border-white/20 text-xs text-slate-300">
+            선생님이 [크롬북 활용 가능] 또는 [수업 종료]를 누르면 자동으로 해제됩니다.
+        </div>
+    </div>
+
+    <script src="firebase-config.js"></script>
+    <script>
+        const STORAGE_DB_URL_KEY = "ai_tl_firebase_url";
+        const STORAGE_LOCAL_DB_KEY = "ai_tl_local_demo_db_v2";
+        const STORAGE_DEVICE_BINDING_KEY = "ai_tl_sim_device_binding";
+        const STORAGE_THEME_KEY = "ai_tl_theme";
+        const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("ai_traffic_light_sync_v2") : null;
+
+        let dbUrl = (localStorage.getItem(STORAGE_DB_URL_KEY) || window.AI_TRAFFIC_LIGHT_CONFIG?.databaseURL || "").trim().replace(/\/+$/, "");
+        let isDemo = !dbUrl;
+        let authMode = "first";
+        let loggedInUi = false;
+        let deviceBinding = JSON.parse(localStorage.getItem(STORAGE_DEVICE_BINDING_KEY) || "null");
+        let activeClassCode = "";
+        let activeState = null;
+        let lastLight = "";
+        let lastLocked = false;
+
+        function applyTheme(t) {
+            const res = t === "dark" ? "dark" : "light";
+            document.documentElement.setAttribute("data-theme", res);
+            localStorage.setItem(STORAGE_THEME_KEY, res);
+            document.getElementById("themeToggleBtn").innerText = res === "dark" ? "☀️ 라이트모드" : "🌙 다크모드";
+        }
+        function toggleTheme() {
+            applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+        }
+
+        function normalizeCode(raw) {
+            return String(raw || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+        }
+        function getStudentKey(id, name) {
+            return `${id}_${name}`.replace(/[.#$\[\]\/]/g, "_");
+        }
+
+        function switchSTab(m) {
+            authMode = m;
+            document.getElementById("sTabFirst").className = m === "first" ? "py-2 rounded-lg text-xs font-extrabold btn-g-blue" : "py-2 rounded-lg text-xs font-extrabold text-sub";
+            document.getElementById("sTabReturn").className = m === "return" ? "py-2 rounded-lg text-xs font-extrabold btn-g-green" : "py-2 rounded-lg text-xs font-extrabold text-sub";
+            document.getElementById("sSubmitBtn").innerText = m === "first" ? "등록하고 로그인" : "학번 + 이름 + PIN 로그인";
+            document.getElementById("sAuthMsg").innerText = "";
+        }
+
+        async function playTone(isTimeUp) {
+            try {
+                await Tone.start();
+                if (isTimeUp) {
+                    const bell = new Tone.PolySynth(Tone.Synth).toDestination();
+                    const now = Tone.now();
+                    bell.triggerAttackRelease("C5", "8n", now);
+                    bell.triggerAttackRelease("E5", "8n", now + 0.3);
+                    bell.triggerAttackRelease("G5", "8n", now + 0.6);
+                    bell.triggerAttackRelease("C6", "2n", now + 0.9);
+                } else {
+                    const synth = new Tone.Synth().toDestination();
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("E5", "8n", now);
+                    synth.triggerAttackRelease("C5", "8n", now + 0.15);
+                }
+            } catch (_) {}
+        }
+
+        async function handleStudentAuth(e) {
+            e.preventDefault();
+            const studentId = document.getElementById("sId").value.trim();
+            const name = document.getElementById("sName").value.trim();
+            const pin = document.getElementById("sPin").value.trim();
+            const key = getStudentKey(studentId, name);
+            const msgEl = document.getElementById("sAuthMsg");
+            msgEl.innerText = "";
+
+            if (isDemo) {
+                const db = JSON.parse(localStorage.getItem(STORAGE_LOCAL_DB_KEY) || '{"teachers":{},"studentAccounts":{},"classes":{}}');
+                db.studentAccounts = db.studentAccounts || {};
+                const existing = db.studentAccounts[key];
+                if (authMode === "return") {
+                    if (!existing || existing.pin !== pin) {
+                        msgEl.innerText = "학번, 이름 또는 4자리 PIN이 일치하지 않습니다.";
+                        return;
+                    }
+                    deviceBinding = existing;
+                } else {
+                    deviceBinding = { studentId, name, pin, enrolledClassCodes: existing?.enrolledClassCodes || [], createdAt: Date.now() };
+                    db.studentAccounts[key] = deviceBinding;
+                    localStorage.setItem(STORAGE_LOCAL_DB_KEY, JSON.stringify(db));
+                }
+            } else {
+                const res = await fetch(`${dbUrl}/studentAccounts/${encodeURIComponent(key)}.json`);
+                const existing = res.ok ? await res.json() : null;
+                if (authMode === "return") {
+                    if (!existing || String(existing.pin) !== pin) {
+                        msgEl.innerText = "학번, 이름 또는 4자리 PIN이 일치하지 않습니다.";
+                        return;
+                    }
+                    deviceBinding = { ...existing, enrolledClassCodes: existing.enrolledClassCodes || [] };
+                } else {
+                    deviceBinding = { studentId, name, pin, enrolledClassCodes: existing?.enrolledClassCodes || [], createdAt: Date.now() };
+                    await fetch(`${dbUrl}/studentAccounts/${encodeURIComponent(key)}.json`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(deviceBinding)
+                    });
+                }
+            }
+
+            localStorage.setItem(STORAGE_DEVICE_BINDING_KEY, JSON.stringify(deviceBinding));
+            loggedInUi = true;
+            renderStudentUi();
+            pollClasses();
+        }
+
+        function logoutStudentUiOnly() {
+            // UI만 로그아웃해도 기기에 추가된 수업코드 감시는 유지됨 (요구사항 3 검증!)
+            loggedInUi = false;
+            renderStudentUi();
+        }
+
+        async function addClassCode(e) {
+            e.preventDefault();
+            if (!deviceBinding) return;
+            const code = normalizeCode(document.getElementById("addCodeInput").value);
+            if (!code) return;
+
+            let exists = false;
+            if (isDemo) {
+                const db = JSON.parse(localStorage.getItem(STORAGE_LOCAL_DB_KEY) || "{}");
+                exists = Boolean(db.classes?.[code]?.info);
+            } else {
+                const res = await fetch(`${dbUrl}/classes/${encodeURIComponent(code)}/info.json`);
+                exists = Boolean(res.ok && await res.json());
+            }
+
+            if (!exists) {
+                alert(`등록되지 않은 수업코드(${code})입니다. 교사 탭에서 먼저 등록해 주세요.`);
+                return;
+            }
+
+            if (!deviceBinding.enrolledClassCodes.includes(code)) {
+                deviceBinding.enrolledClassCodes.push(code);
+            }
+            localStorage.setItem(STORAGE_DEVICE_BINDING_KEY, JSON.stringify(deviceBinding));
+
+            const key = getStudentKey(deviceBinding.studentId, deviceBinding.name);
+            if (isDemo) {
+                const db = JSON.parse(localStorage.getItem(STORAGE_LOCAL_DB_KEY) || "{}");
+                db.studentAccounts = db.studentAccounts || {};
+                db.studentAccounts[key] = deviceBinding;
+                localStorage.setItem(STORAGE_LOCAL_DB_KEY, JSON.stringify(db));
+            } else {
+                await fetch(`${dbUrl}/studentAccounts/${encodeURIComponent(key)}.json`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(deviceBinding)
+                });
+            }
+
+            document.getElementById("addCodeInput").value = "";
+            await sendHeartbeat(code, false);
+            renderStudentUi();
+            pollClasses();
+        }
+
+        async function sendHeartbeat(code, isLocked) {
+            if (!deviceBinding || !code) return;
+            const key = getStudentKey(deviceBinding.studentId, deviceBinding.name);
+            const payload = {
+                studentId: deviceBinding.studentId,
+                name: deviceBinding.name,
+                classCode: code,
+                platform: "web-preview",
+                online: true,
+                isLocked: Boolean(isLocked),
+                lastSeen: Date.now()
+            };
+            if (isDemo) {
+                const db = JSON.parse(localStorage.getItem(STORAGE_LOCAL_DB_KEY) || "{}");
+                if (db.classes?.[code]) {
+                    db.classes[code].students = db.classes[code].students || {};
+                    db.classes[code].students[key] = { ...(db.classes[code].students[key] || {}), ...payload };
+                    localStorage.setItem(STORAGE_LOCAL_DB_KEY, JSON.stringify(db));
+                    if (channel) channel.postMessage({ type: "DB_UPDATED" });
+                }
+            } else {
+                await fetch(`${dbUrl}/classes/${encodeURIComponent(code)}/students/${encodeURIComponent(key)}.json`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                }).catch(() => {});
+            }
+        }
+
+        async function pollClasses() {
+            if (!deviceBinding || !deviceBinding.enrolledClassCodes?.length) return;
+            let foundCode = "";
+            let foundState = null;
+            let foundLabel = "🚦 AI 신호등";
+
+            for (const code of deviceBinding.enrolledClassCodes) {
+                let cls = null;
+                if (isDemo) {
+                    const db = JSON.parse(localStorage.getItem(STORAGE_LOCAL_DB_KEY) || "{}");
+                    cls = db.classes?.[code] || null;
+                } else {
+                    const res = await fetch(`${dbUrl}/classes/${encodeURIComponent(code)}.json`).catch(() => null);
+                    cls = res && res.ok ? await res.json() : null;
+                }
+                if (cls?.state?.sessionActive) {
+                    foundCode = code;
+                    foundState = cls.state;
+                    foundLabel = cls.info?.subject || code;
+                    break;
+                }
+            }
+
+            activeClassCode = foundCode;
+            activeState = foundState;
+            document.getElementById("miniClassLabel").innerText = `🚦 ${foundLabel}`;
+            applyOverlayAndLock();
+        }
+
+        function applyOverlayAndLock() {
+            const widget = document.getElementById("floatingWidget");
+            const lockEl = document.getElementById("lockOverlay");
+
+            if (!activeState || !activeState.sessionActive) {
+                widget.classList.add("hidden");
+                lockEl.classList.add("hidden");
+                lockEl.classList.remove("flex");
+                lastLocked = false;
+                return;
+            }
+
+            widget.classList.remove("hidden");
+
+            const color = activeState.light || "";
+            if (color && color !== lastLight) {
+                lastLight = color;
+                playTone(false);
+            }
+            document.getElementById("miniRed").classList.toggle("active", color === "red");
+            document.getElementById("miniYellow").classList.toggle("active", color === "yellow");
+            document.getElementById("miniGreen").classList.toggle("active", color === "green");
+
+            const hints = { red: "AI 사용 금지", yellow: "제한적 사용", green: "AI 활용 가능" };
+            document.getElementById("miniLightHint").innerText = hints[color] || "수업 진행중";
+
+            let rem = activeState.timerRemainingSec || 0;
+            if (activeState.timerRunning && activeState.timerEndAt > 0) {
+                rem = Math.max(0, Math.ceil((activeState.timerEndAt - Date.now()) / 1000));
+            }
+            const m = Math.floor(rem / 60);
+            const s = rem % 60;
+            document.getElementById("miniTimer").innerText = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+
+            const shouldLock = Boolean(activeState.locked) || (activeState.autoLockOnTimeUp && activeState.timerRunning && activeState.timerEndAt > 0 && Date.now() >= activeState.timerEndAt);
+            if (shouldLock) {
+                if (!lastLocked) playTone(true);
+                lastLocked = true;
+                document.getElementById("lockOverlayMsg").innerText = activeState.lockMessage || "설정된 시간이 종료되었습니다.";
+                lockEl.classList.remove("hidden");
+                lockEl.classList.add("flex");
+            } else {
+                lastLocked = false;
+                lockEl.classList.add("hidden");
+                lockEl.classList.remove("flex");
+            }
+        }
+
+        function renderStudentUi() {
+            const authBox = document.getElementById("authBox");
+            const enrolledBox = document.getElementById("enrolledBox");
+            const logoutBtn = document.getElementById("studentLogoutBtn");
+
+            if (loggedInUi && deviceBinding) {
+                authBox.classList.add("hidden");
+                enrolledBox.classList.remove("hidden");
+                logoutBtn.classList.remove("hidden");
+                document.getElementById("studentLabel").innerText = `🧑‍🎓 ${deviceBinding.studentId} ${deviceBinding.name}`;
+                document.getElementById("codeChips").innerHTML = (deviceBinding.enrolledClassCodes || [])
+                    .map((c) => `<span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#4285F4]/15 text-[#4285F4]">${c}</span>`)
+                    .join("") || `<span class="text-xs text-muted-custom">아직 추가된 수업코드가 없습니다.</span>`;
+            } else {
+                authBox.classList.remove("hidden");
+                enrolledBox.classList.add("hidden");
+                logoutBtn.classList.add("hidden");
+            }
+        }
+
+        if (channel) channel.onmessage = () => pollClasses();
+        window.addEventListener("storage", () => pollClasses());
+        setInterval(() => applyOverlayAndLock(), 300);
+        setInterval(() => {
+            pollClasses();
+            if (activeClassCode) sendHeartbeat(activeClassCode, lastLocked);
+            else if (deviceBinding?.enrolledClassCodes?.length) {
+                deviceBinding.enrolledClassCodes.forEach((c) => sendHeartbeat(c, false));
+            }
+        }, 4000);
+
+        applyTheme(localStorage.getItem(STORAGE_THEME_KEY) || "light");
+        renderStudentUi();
+        pollClasses();
+    </script>
+</body>
+</html>

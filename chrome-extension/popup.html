@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <title>인공지능 신호등 - 학생 크롬북 연동</title>
+  <style>
+    :root {
+      --bg: linear-gradient(135deg, #f8fafc, #e5ecf6, #dce3f2);
+      --card: rgba(255,255,255,0.88);
+      --border: rgba(203,213,225,0.85);
+      --text: #1f2937;
+      --sub: #5f6368;
+      --input-bg: #ffffff;
+    }
+    [data-theme="dark"] {
+      --bg: linear-gradient(135deg, #090d16, #131b2e, #1d273d);
+      --card: rgba(22,27,38,0.88);
+      --border: rgba(148,163,184,0.28);
+      --text: #f1f5f9;
+      --sub: #cbd5e1;
+      --input-bg: #0f172a;
+    }
+    * { box-sizing: border-box; font-family: 'Google Sans', 'Noto Sans KR', sans-serif; }
+    body { width: 330px; margin: 0; padding: 14px; background: var(--bg); color: var(--text); }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    h1 { font-size: 16px; margin: 0; font-weight: 900; }
+    .theme-btn { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; }
+    label { display: block; font-size: 11px; font-weight: 700; color: var(--sub); margin: 8px 0 4px; }
+    input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); border-radius: 10px; font-size: 12px; }
+    .btn { width: 100%; margin-top: 10px; padding: 9px; border: none; border-radius: 11px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .btn-blue { background: #4285F4; color: white; }
+    .btn-green { background: #34A853; color: white; }
+    .btn-muted { background: transparent; border: 1px solid var(--border); color: var(--sub); }
+    .chip { display: inline-flex; align-items: center; gap: 4px; background: rgba(66,133,244,0.15); color: #4285F4; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; margin: 3px 3px 0 0; }
+    .msg { font-size: 11px; margin-top: 8px; color: #EA4335; font-weight: 700; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>🚦 인공지능 신호등</h1>
+    <button id="themeBtn" class="theme-btn">🌙 다크</button>
+  </div>
+
+  <!-- 학생 로그인 (학번 + 이름 + 4자리 PIN) -->
+  <div id="loginBox" class="card">
+    <div id="dbUrlGroup">
+      <label>Firebase Realtime Database URL</label>
+      <input id="dbUrlInput" type="url" placeholder="https://xxx-default-rtdb.asia-southeast1.firebasedatabase.app">
+    </div>
+    <label>학번</label>
+    <input id="idInput" type="text" placeholder="예: 30201">
+    <label>이름</label>
+    <input id="nameInput" type="text" placeholder="예: 홍길동">
+    <label>4자리 PIN 번호</label>
+    <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="숫자 4자리">
+    <button id="loginBtn" class="btn btn-blue">학생 연동 시작 / 로그인</button>
+    <div id="errorMsg" class="msg"></div>
+  </div>
+
+  <!-- 연동 완료 & 다중 수업코드 추가 -->
+  <div id="statusBox" class="card hidden">
+    <div id="studentLabel" style="font-size:15px; font-weight:900;"></div>
+    <p style="font-size:11px; color:var(--sub); margin:4px 0 10px;">
+      로그아웃해도 추가된 수업코드는 우측 최상단에 자동 고정됩니다.
+    </p>
+    <div style="display:flex; gap:6px;">
+      <input id="addCodeInput" type="text" placeholder="수업코드 추가 (예: abc1234)">
+      <button id="addCodeBtn" class="btn btn-green" style="width:68px; margin-top:0;">추가</button>
+    </div>
+    <div id="codesWrap" style="margin-top:10px;"></div>
+    <button id="logoutBtn" class="btn btn-muted">UI 로그아웃 (백그라운드 유지)</button>
+  </div>
+
+  <script src="firebase-config.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+/* ==========================================================================
+   Googlely Palette + Siri Silvery Iridescent Gradient + Light/Dark Theme
+   ========================================================================== */
+:root {
+    --g-blue: #4285F4;
+    --g-blue-hover: #1A73E8;
+    --g-red: #EA4335;
+    --g-yellow: #FBBC04;
+    --g-green: #34A853;
+
+    /* Light Mode - Siri Silvery Pearl Palette */
+    --bg-base: #eef2f7;
+    --glass-bg: rgba(255, 255, 255, 0.78);
+    --glass-bg-strong: rgba(255, 255, 255, 0.92);
+    --glass-border: rgba(203, 213, 225, 0.75);
+    --glass-inner-bg: rgba(241, 245, 249, 0.78);
+    --text-primary: #1f2937;
+    --text-secondary: #5f6368;
+    --text-muted: #80868b;
+    --input-bg: rgba(255, 255, 255, 0.92);
+    --input-border: #cbd5e1;
+    --card-shadow: 0 12px 32px rgba(60, 64, 67, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --header-bg: rgba(255, 255, 255, 0.76);
+    --pill-bg: rgba(232, 240, 254, 0.85);
+    --pill-text: #1967d2;
+}
+
+[data-theme="dark"] {
+    /* Dark Mode - Obsidian Titanium + Siri Silvery Iridescent */
+    --bg-base: #0b0f19;
+    --glass-bg: rgba(22, 27, 38, 0.76);
+    --glass-bg-strong: rgba(28, 34, 48, 0.92);
+    --glass-border: rgba(203, 213, 225, 0.16);
+    --glass-inner-bg: rgba(30, 38, 54, 0.72);
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --input-bg: rgba(15, 23, 42, 0.82);
+    --input-border: rgba(148, 163, 184, 0.28);
+    --card-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --header-bg: rgba(15, 20, 31, 0.80);
+    --pill-bg: rgba(66, 133, 244, 0.18);
+    --pill-text: #93c5fd;
+}
+
+/* Google Sans 완벽 통일 */
+*, body, button, input, select, textarea, div, span, h1, h2, h3, p {
+    font-family: 'Google Sans', 'Noto Sans KR', sans-serif !important;
+}
+
+body {
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    transition: background-color 0.35s ease, color 0.35s ease;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Siri 실버틱 모던 그라데이션 오로라 배경 */
+.siri-silver-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 12% 18%, rgba(206, 224, 245, 0.85) 0%, transparent 45%),
+        radial-gradient(circle at 86% 14%, rgba(226, 217, 248, 0.78) 0%, transparent 46%),
+        radial-gradient(circle at 75% 84%, rgba(209, 237, 228, 0.72) 0%, transparent 48%),
+        radial-gradient(circle at 22% 82%, rgba(244, 221, 230, 0.65) 0%, transparent 46%),
+        linear-gradient(135deg, #f8fafc 0%, #e7edf5 48%, #dde5f0 100%);
+    transition: opacity 0.4s ease;
+}
+
+[data-theme="dark"] .siri-silver-bg {
+    background:
+        radial-gradient(circle at 14% 20%, rgba(148, 163, 184, 0.24) 0%, transparent 44%),
+        radial-gradient(circle at 84% 16%, rgba(66, 133, 244, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 76% 82%, rgba(167, 139, 250, 0.18) 0%, transparent 46%),
+        radial-gradient(circle at 20% 80%, rgba(52, 168, 83, 0.14) 0%, transparent 44%),
+        linear-gradient(135deg, #090d16 0%, #111827 52%, #182032 100%);
+}
+
+/* 은빛 유동 오브(Siri Metallic Glow) */
+.siri-orb {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(72px);
+    opacity: 0.65;
+    animation: siriFloat 14s ease-in-out infinite alternate;
+}
+
+.siri-orb-1 {
+    width: 38vw;
+    height: 38vw;
+    top: -10vw;
+    left: -8vw;
+    background: radial-gradient(circle, rgba(255,255,255,0.9), rgba(147,197,253,0.45), transparent 70%);
+}
+.siri-orb-2 {
+    width: 34vw;
+    height: 34vw;
+    bottom: -10vw;
+    right: -6vw;
+    background: radial-gradient(circle, rgba(226,232,240,0.85), rgba(196,181,253,0.42), transparent 70%);
+    animation-delay: -5s;
+}
+.siri-orb-3 {
+    width: 26vw;
+    height: 26vw;
+    top: 38%;
+    left: 42%;
+    background: radial-gradient(circle, rgba(255,255,255,0.75), rgba(167,243,208,0.32), transparent 72%);
+    animation-delay: -9s;
+}
+
+[data-theme="dark"] .siri-orb-1 {
+    background: radial-gradient(circle, rgba(203,213,225,0.22), rgba(66,133,244,0.22), transparent 70%);
+}
+[data-theme="dark"] .siri-orb-2 {
+    background: radial-gradient(circle, rgba(226,232,240,0.18), rgba(167,139,250,0.20), transparent 70%);
+}
+[data-theme="dark"] .siri-orb-3 {
+    background: radial-gradient(circle, rgba(203,213,225,0.14), rgba(52,168,83,0.16), transparent 72%);
+}
+
+@keyframes siriFloat {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(28px, -22px) scale(1.08); }
+}
+
+/* 글래스모피즘 카드 & 컴포넌트 */
+.glass-header {
+    background: var(--header-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--card-shadow);
+    transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
+}
+
+.glass-modal {
+    background: var(--glass-bg-strong);
+    backdrop-filter: blur(26px);
+    -webkit-backdrop-filter: blur(26px);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+}
+
+.glass-inner {
+    background: var(--glass-inner-bg);
+    border: 1px solid var(--glass-border);
+}
+
+.themed-input {
+    background: var(--input-bg);
+    border: 1.5px solid var(--input-border);
+    color: var(--text-primary);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.themed-input::placeholder {
+    color: var(--text-muted);
+}
+.themed-input:focus {
+    outline: none;
+    border-color: var(--g-blue);
+    box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.2);
+}
+
+.text-main { color: var(--text-primary); }
+.text-sub { color: var(--text-secondary); }
+.text-muted-custom { color: var(--text-muted); }
+
+/* Google 4색 액센트 바 */
+.google-bar {
+    height: 4px;
+    background: linear-gradient(90deg, #4285F4 0%, #4285F4 25%, #EA4335 25%, #EA4335 50%, #FBBC04 50%, #FBBC04 75%, #34A853 75%, #34A853 100%);
+}
+
+/* Googlely 버튼 */
+.btn-g-blue {
+    background: linear-gradient(135deg, #4285F4, #1A73E8);
+    color: #fff;
+}
+.btn-g-blue:hover { filter: brightness(1.06); }
+
+.btn-g-green {
+    background: linear-gradient(135deg, #34A853, #1E8E3E);
+    color: #fff;
+}
+.btn-g-green:hover { filter: brightness(1.06); }
+
+.btn-g-red {
+    background: linear-gradient(135deg, #EA4335, #D93025);
+    color: #fff;
+}
+.btn-g-red:hover { filter: brightness(1.06); }
+
+.btn-g-silver {
+    background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+    color: #1f2937;
+}
+[data-theme="dark"] .btn-g-silver {
+    background: linear-gradient(135deg, #334155, #1e293b);
+    color: #f1f5f9;
+    border: 1px solid rgba(203, 213, 225, 0.18);
+}
+
+/* ==========================================================================
+   3D 인공지능 신호등 (원본 프론트엔드 디자인 100% 보존)
+   ========================================================================== */
+.traffic-body {
+    background: linear-gradient(145deg, #2d3748, #1a202c);
+    box-shadow:
+        0 10px 22px rgba(0,0,0,0.28),
+        inset 0 2px 3px rgba(255,255,255,0.18),
+        inset 0 -4px 6px rgba(0,0,0,0.65);
+    border: 3px solid #64748b;
+}
+
+.light {
+    width: 4.3rem;
+    height: 4.3rem;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    border: 3px solid #111827;
+    box-shadow:
+        inset 0 8px 12px rgba(0,0,0,0.85),
+        inset 0 -3px 6px rgba(255,255,255,0.1),
+        0 2px 3px rgba(255,255,255,0.08);
+}
+
+.light::after {
+    content: '';
+    position: absolute;
+    top: 10%;
+    left: 18%;
+    width: 35%;
+    height: 22%;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.0) 100%);
+    transform: rotate(-12deg);
+    pointer-events: none;
+}
+
+.light.red { background: radial-gradient(circle at 50% 60%, #63171b, #2a080a); }
+.light.yellow { background: radial-gradient(circle at 50% 60%, #744210, #2d1604); }
+.light.green { background: radial-gradient(circle at 50% 60%, #14532d, #052010); }
+
+.light.red.active {
+    background: radial-gradient(circle at 50% 50%, #ffffff 0%, #ff8080 35%, #ef4444 75%, #fca5a5 100%);
+    box-shadow:
+        0 0 35px #ef4444,
+        0 0 15px #fca5a5,
+        inset 0 0 15px #ffffff,
+        inset 0 0 8px #fca5a5;
+    border-color: #fee2e2;
+    transform: scale(1.03);
+}
+.light.yellow.active {
+    background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fef08a 35%, #eab308 75%, #fde047 100%);
+    box-shadow:
+        0 0 35px #eab308,
+        0 0 15px #fde047,
+        inset 0 0 15px #ffffff,
+        inset 0 0 8px #fde047;
+    border-color: #fef9c3;
+    transform: scale(1.03);
+}
+.light.green.active {
+    background: radial-gradient(circle at 50% 50%, #ffffff 0%, #86efac 35%, #22c55e 75%, #86efac 100%);
+    box-shadow:
+        0 0 35px #22c55e,
+        0 0 15px #86efac,
+        inset 0 0 15px #ffffff,
+        inset 0 0 8px #86efac;
+    border-color: #dcfce7;
+    transform: scale(1.03);
+}
+
+.traffic-body.mini {
+    padding: 0.45rem;
+    gap: 0.4rem;
+    border-width: 2px;
+}
+.traffic-body.mini .light {
+    width: 1.8rem;
+    height: 1.8rem;
+    border-width: 2px;
+    cursor: default;
+}
+
+@keyframes pulse-border {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(234, 67, 53, 0.55); }
+    50% { box-shadow: 0 0 0 8px rgba(234, 67, 53, 0); }
+}
+.violation-pulse {
+    animation: pulse-border 1.6s infinite;
+}
+
+@media (max-width: 400px) {
+    .light { width: 3.2rem; height: 3.2rem; }
+}

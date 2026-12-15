@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>🔒 크롬북 화면 제어 차단 - 인공지능 신호등</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Google Sans', 'Noto Sans KR', sans-serif; user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 20%, rgba(66,133,244,0.18), transparent 45%),
+                  radial-gradient(circle at 80% 80%, rgba(203,213,225,0.14), transparent 45%),
+                  #020617;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px;
+      overflow: hidden;
+    }
+    .icon { font-size: 76px; margin-bottom: 16px; animation: bounce 1.8s infinite; }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    h1 { font-size: 38px; margin: 0 0 12px; font-weight: 900; }
+    p.msg { font-size: 20px; color: #cbd5e1; max-width: 560px; margin: 0 0 28px; line-height: 1.5; }
+    .pill {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(147,197,253,0.3);
+      border-radius: 9999px;
+      padding: 11px 24px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+  </style>
+</head>
+<body>
+  <div class="icon">🔒</div>
+  <h1>크롬북 화면 제어 차단</h1>
+  <p id="lockMsg" class="msg">설정된 시간이 종료되었습니다. 선생님의 안내를 기다려 주세요.</p>
+  <div id="studentPill" class="pill">선생님이 [크롬북 활용 가능] 또는 [수업 종료]를 누르면 자동으로 해제됩니다.</div>
+
+  <script src="lock.js"></script>
+</body>
+</html>

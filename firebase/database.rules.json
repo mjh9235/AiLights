@@ -1,0 +1,34 @@
+{
+  "rules": {
+    "teachers": {
+      "$teacherKey": {
+        ".read": true,
+        ".write": true
+      }
+    },
+    "studentAccounts": {
+      "$studentKey": {
+        ".read": true,
+        ".write": true
+      }
+    },
+    "classes": {
+      "$classCode": {
+        ".read": true,
+        ".write": true,
+        "info": {
+          ".validate": "newData.hasChildren(['code', 'classGroup', 'subject'])"
+        },
+        "state": {
+          ".validate": "newData.hasChildren(['sessionActive'])"
+        },
+        "students": {
+          "$studentKey": {
+            ".read": true,
+            ".write": true
+          }
+        }
+      }
+    }
+  }
+}
