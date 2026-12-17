@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>인공지능 신호등</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="silver-bg" aria-hidden="true">
+    <div class="silver-wave"></div>
+  </div>
+
+  <div class="popup-shell">
+    <header class="popup-header">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="아이콘" class="brand-img">
+        <div>
+          <div class="brand-name">인공지능 신호등</div>
+          <div class="brand-sub">Chromebook App</div>
+        </div>
+      </div>
+      <div class="header-btns">
+        <button id="themeToggleBtn" class="icon-btn" type="button" title="라이트/다크모드 전환">🌙</button>
+        <button id="serverToggleBtn" class="icon-btn" type="button" title="Firebase 서버 연결 설정">⚙️</button>
+      </div>
+    </header>
+
+    <!-- 서버 연결 상태 배너 -->
+    <div id="serverStatusBar" class="status-bar">
+      <span id="serverDot" class="dot"></span>
+      <span id="serverStatusText">Firebase 서버 미설정</span>
+    </div>
+
+    <!-- 서버 URL 설정 드로어 -->
+    <form id="serverConfigForm" class="card hidden" style="margin-bottom:12px;">
+      <div class="card-label">Firebase Realtime Database URL</div>
+      <input id="firebaseUrlInput" class="input" type="url" placeholder="https://프로젝트-default-rtdb.asia-southeast1.firebasedatabase.app">
+      <div id="serverConfigMsg" class="error-text"></div>
+      <div class="row-gap">
+        <button id="cancelServerBtn" class="btn btn-secondary" type="button">닫기</button>
+        <button class="btn btn-primary" type="submit">저장 및 연결</button>
+      </div>
+    </form>
+
+    <!-- 1. 최초 접속: 교사 / 학생 선택 -->
+    <section id="viewRole" class="section">
+      <div class="hero-copy">
+        <h1>역할을 선택해주세요</h1>
+        <p>학생은 최초 1회 등록 후 로그인 없이 교사의 통제에 따라 자동 실행됩니다.</p>
+      </div>
+      <div class="role-cards">
+        <button id="chooseStudentBtn" class="role-btn student" type="button">
+          <span class="role-emoji">🧑‍💻</span>
+          <div>
+            <strong>학생</strong>
+            <span>학번(4자리) · 이름 등록 후 자동 실행</span>
+          </div>
+        </button>
+        <button id="chooseTeacherBtn" class="role-btn teacher" type="button">
+          <span class="role-emoji">👩‍🏫</span>
+          <div>
+            <strong>교사</strong>
+            <span>교사용 웹사이트에서 수업 제어</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 1-B. 교사 선택 시 안내 -->
+    <section id="viewTeacherGuide" class="section hidden">
+      <div class="card">
+        <h2 style="margin:0 0 8px; font-size:16px;">👩‍🏫 교사용 웹사이트 안내</h2>
+        <p style="margin:0 0 14px; font-size:12.5px; line-height:1.55; color:var(--text-sub);">
+          교사 기능은 전용 <strong>웹사이트(web/index.html)</strong>에서 구동됩니다.<br>
+          학생 크롬북에는 본 확장 앱을 설치하고 <strong>학생</strong>으로 등록해주세요.
+        </p>
+        <div class="row-gap">
+          <button id="backFromTeacherGuide" class="btn btn-secondary" type="button">← 뒤로</button>
+          <button id="openTeacherWebBtn" class="btn btn-primary" type="button">교사용 웹 열기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 학생 최초 등록 (학번 4자리, 이름) -->
+    <section id="viewStudentRegister" class="section hidden">
+      <form id="studentRegisterForm" class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <button id="backFromStudentReg" class="mini-link" type="button">← 뒤로</button>
+          <span class="pill-green">학생 최초 등록</span>
+        </div>
+        <h2 style="margin:0 0 4px; font-size:16px;">학생 정보를 입력해주세요</h2>
+        <p style="margin:0 0 14px; font-size:12px; color:var(--text-sub);">
+          한 번만 등록하면 이후 로그인 없이 자동으로 실행됩니다.
+        </p>
+        <label class="card-label" for="studentNumberInput">학번 (4자리 숫자)</label>
+        <input id="studentNumberInput" class="input" type="text" inputmode="numeric" maxlength="4" placeholder="예: 2105" required>
+
+        <label class="card-label" for="studentNameInput" style="margin-top:10px;">이름</label>
+        <input id="studentNameInput" class="input" type="text" placeholder="예: 김민수" required>
+
+        <div id="studentRegError" class="error-text"></div>
+        <button class="btn btn-success" type="submit" style="width:100%; margin-top:8px;">등록 완료</button>
+      </form>
+    </section>
+
+    <!-- 3. 학생 대시보드 (자동 실행 상태 + 수업코드 목록/추가) -->
+    <section id="viewStudentHome" class="section hidden">
+      <div class="card profile-card">
+        <div>
+          <span class="pill-green">자동 연동 활성</span>
+          <div id="studentProfileTitle" class="profile-name">2105 홍길동</div>
+        </div>
+        <button id="resetStudentBtn" class="mini-link" type="button" title="학생 정보 재등록">정보 변경</button>
+      </div>
+
+      <div id="liveClassBanner" class="card live-banner hidden">
+        <div class="live-title" id="liveClassTitle">🚦 수업 진행 중</div>
+        <div class="live-sub" id="liveClassSub">모든 크롬 탭 우측 상단에 신호등이 고정되어 있습니다.</div>
+      </div>
+
+      <div class="card">
+        <div class="list-header">
+          <strong>내 클래스룸 수업코드</strong>
+          <button id="openAddCodeModalBtn" class="add-icon-btn" type="button" title="수업코드 추가">＋ 수업코드</button>
+        </div>
+        <div id="codeList" class="code-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 수업코드 추가 모달 ("클래스룸의 수업코드를 입력해주세요.") -->
+  <div id="addCodeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <form id="addCodeForm" class="modal-card">
+      <div class="pill-green" style="margin-bottom:8px;">수업코드 추가</div>
+      <h3 style="margin:0 0 6px; font-size:15px; line-height:1.4;">클래스룸의 수업코드를 입력해주세요.</h3>
+      <p style="margin:0 0 12px; font-size:12px; color:var(--text-sub);">
+        선생님이 개설한 Google 클래스룸의 수업코드를 입력하면 자동으로 연동됩니다.
+      </p>
+      <input id="newClassCodeInput" class="input" type="text" placeholder="예: abc1234" required autocomplete="off">
+      <div id="addCodeError" class="error-text"></div>
+      <div class="row-gap" style="margin-top:10px;">
+        <button id="cancelAddCodeBtn" class="btn btn-secondary" type="button">취소</button>
+        <button class="btn btn-success" type="submit">등록</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
