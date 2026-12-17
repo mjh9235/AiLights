@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>인공지능 신호등 | AI Traffic Light</title>
+  <title>인공지능 신호등 | 교사용</title>
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#1a73e8">
@@ -45,11 +45,12 @@
   <div class="app-shell">
     <!-- 상단 헤더 -->
     <header class="top-header">
-      <div class="brand-group" id="brandHomeBtn" title="인공지능 신호등">
+      <div class="brand-group" id="brandHomeBtn" title="인공지능 신호등 (교사용)">
         <img src="./icons/icon.svg" alt="인공지능 신호등" class="brand-icon">
         <div>
           <div class="brand-title">
             <span>인공지능 신호등</span>
+            <span class="class-badge" style="font-size:0.72rem; padding:3px 9px;">교사용</span>
             <span class="google-dots" aria-hidden="true">
               <span style="background:#4285F4"></span>
               <span style="background:#EA4335"></span>
@@ -63,7 +64,7 @@
       <div class="header-actions">
         <button id="syncSettingsBtn" class="sync-pill" type="button" title="Firebase 실시간 서버 연결 설정">
           <span id="syncDot" class="sync-dot"></span>
-          <span id="syncModeLabel">로컬 데모 모드</span>
+          <span id="syncModeLabel">연결 확인 중</span>
         </button>
 
         <button id="themeToggleBtn" class="icon-btn" type="button" title="라이트/다크 모드 전환" aria-label="테마 전환">
@@ -77,105 +78,70 @@
 
     <main class="main-container">
       <!-- ================================================================
-           1. 최초 접속 화면: 교사 / 학생 선택
+           1. 교사 전용 시작 / 로그인 · 신규 등록 화면
            ================================================================ -->
-      <section id="view-role" class="role-selection-wrap">
+      <section id="view-teacher-auth" class="role-selection-wrap" style="max-width:480px;">
         <div class="hero-badge">
-          <span>✨</span>
-          <span>Google Classroom 연동 실시간 수업 신호등</span>
+          <span>👩‍🏫</span>
+          <span>Google Classroom 연동 · 교사용 실시간 제어판</span>
         </div>
-        <h1 class="hero-title">
-          수업의 <span class="gemini-text">인공지능 신호등</span>을<br>시작해 보세요
+        <h1 class="hero-title" style="font-size:clamp(1.8rem, 4vw, 2.35rem); margin-bottom:10px;">
+          <span class="gemini-text">인공지능 신호등</span>
         </h1>
-        <p class="hero-subtitle">
-          교사는 웹에서 수업별 AI 활용 단계와 타이머를 실시간으로 제어하고,<br>
-          학생은 크롬북 우측 상단에 고정된 신호등으로 수업에 몰입합니다.
+        <p class="hero-subtitle" style="margin-bottom:24px; font-size:0.94rem;">
+          이 웹사이트는 <strong>교사 전용</strong>입니다.<br>
+          학생은 크롬북에 설치된 인공지능 신호등 앱으로 자동 연결됩니다.
         </p>
 
-        <div class="role-grid">
-          <button id="selectTeacherBtn" class="role-card teacher-role" type="button">
-            <div class="role-icon-box">👩‍🏫</div>
-            <h2>교사</h2>
-            <p>
-              과목명·이름·4자리 핀넘버로 등록하고,<br>
-              클래스룸 수업코드를 추가해 학생 크롬북의 신호등과 타이머를 실시간 제어합니다.
-            </p>
-            <span class="role-cta">교사로 시작하기 →</span>
-          </button>
+        <div class="glass-card auth-card" style="margin:0 auto; max-width:100%;">
+          <div class="segmented-tabs" role="tablist">
+            <button id="tabTeacherLogin" class="segmented-tab active" type="button" role="tab">로그인</button>
+            <button id="tabTeacherRegister" class="segmented-tab" type="button" role="tab">신규 등록</button>
+          </div>
 
-          <button id="selectStudentBtn" class="role-card student-role" type="button">
-            <div class="role-icon-box">🧑‍💻</div>
-            <h2>학생</h2>
-            <p>
-              학번(4자리 숫자)·이름을 최초 1회 등록하고 클래스룸 수업코드를 추가하면,<br>
-              이후 로그인 없이 교사의 통제에 따라 자동 실행됩니다.
-            </p>
-            <span class="role-cta">학생으로 시작하기 →</span>
-          </button>
+          <!-- 교사 로그인 폼 (이름, 핀넘버 4자리) -->
+          <form id="teacherLoginForm" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="field-group">
+              <label class="field-label" for="loginTeacherName">이름</label>
+              <input id="loginTeacherName" class="field-input" type="text" placeholder="등록한 이름 입력" required autocomplete="name">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="loginTeacherPin">핀넘버 (4자리 숫자)</label>
+              <input id="loginTeacherPin" class="field-input" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="4자리 숫자 입력" required>
+            </div>
+            <div id="teacherLoginError" class="field-error"></div>
+            <button class="btn btn-primary" type="submit" style="width:100%; padding:13px;">교사 로그인</button>
+          </form>
+
+          <!-- 교사 신규 등록 폼 (과목명, 이름, 핀넘버 4자리) -->
+          <form id="teacherRegisterForm" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="field-group">
+              <label class="field-label" for="regTeacherSubject">과목명</label>
+              <input id="regTeacherSubject" class="field-input" type="text" placeholder="예: 정보, 국어, 수학, 과학" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="regTeacherName">이름</label>
+              <input id="regTeacherName" class="field-input" type="text" placeholder="예: 홍길동" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="regTeacherPin">핀넘버 (4자리 숫자)</label>
+              <input id="regTeacherPin" class="field-input" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="예: 1234" required>
+              <span class="field-hint">최초 등록 이후에는 이름과 핀넘버(4자리)만으로 로그인합니다.</span>
+            </div>
+            <div id="teacherRegError" class="field-error"></div>
+            <button class="btn btn-primary" type="submit" style="width:100%; padding:13px;">교사 등록하고 시작하기</button>
+          </form>
         </div>
 
-        <div style="margin-top:24px; display:flex; justify-content:center;">
-          <a href="./downloads/ai-traffic-light-chromebook.zip" download class="icon-btn" style="text-decoration:none; padding:0 18px; height:42px; font-size:0.86rem;">
-            ⬇️ 학생 크롬북용 확장 앱 다운로드 (ZIP)
+        <div style="margin-top:20px; display:flex; justify-content:center;">
+          <a href="./downloads/ai-traffic-light-chromebook.zip" download class="icon-btn" style="text-decoration:none; padding:0 16px; height:38px; font-size:0.82rem;">
+            ⬇️ 관리 콘솔 배포용 크롬북 확장 앱 (ZIP)
           </a>
         </div>
       </section>
 
       <!-- ================================================================
-           2. 교사 등록 / 로그인 화면
-           ================================================================ -->
-      <section id="view-teacher-auth" class="glass-card auth-card hidden">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
-          <button id="backFromTeacherAuth" class="icon-btn" type="button">← 뒤로</button>
-          <span class="class-badge">교사 전용</span>
-        </div>
-
-        <h2 style="margin:0 0 6px; font-size:1.5rem; font-weight:800;">교사 계정</h2>
-        <p style="margin:0 0 20px; font-size:0.88rem; color:var(--text-secondary);">
-          최초 1회 등록 후에는 이름과 핀넘버(4자리)만으로 바로 로그인할 수 있습니다.
-        </p>
-
-        <div class="segmented-tabs" role="tablist">
-          <button id="tabTeacherRegister" class="segmented-tab active" type="button" role="tab">신규 등록</button>
-          <button id="tabTeacherLogin" class="segmented-tab" type="button" role="tab">로그인</button>
-        </div>
-
-        <!-- 교사 신규 등록 폼 -->
-        <form id="teacherRegisterForm" style="display:flex; flex-direction:column; gap:14px;">
-          <div class="field-group">
-            <label class="field-label" for="regTeacherSubject">과목명</label>
-            <input id="regTeacherSubject" class="field-input" type="text" placeholder="예: 정보, 국어, 수학, 과학" required>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="regTeacherName">이름</label>
-            <input id="regTeacherName" class="field-input" type="text" placeholder="예: 홍길동" required>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="regTeacherPin">핀넘버 (4자리 숫자)</label>
-            <input id="regTeacherPin" class="field-input" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="예: 1234" required>
-            <span class="field-hint">로그인 시 사용할 4자리 숫자를 입력해주세요.</span>
-          </div>
-          <div id="teacherRegError" class="field-error"></div>
-          <button class="btn btn-primary" type="submit" style="width:100%; padding:13px;">등록하고 시작하기</button>
-        </form>
-
-        <!-- 교사 로그인 폼 -->
-        <form id="teacherLoginForm" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
-          <div class="field-group">
-            <label class="field-label" for="loginTeacherName">이름</label>
-            <input id="loginTeacherName" class="field-input" type="text" placeholder="등록한 이름 입력" required>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="loginTeacherPin">핀넘버 (4자리 숫자)</label>
-            <input id="loginTeacherPin" class="field-input" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="4자리 숫자 입력" required>
-          </div>
-          <div id="teacherLoginError" class="field-error"></div>
-          <button class="btn btn-primary" type="submit" style="width:100%; padding:13px;">로그인</button>
-        </form>
-      </section>
-
-      <!-- ================================================================
-           3. 교사 대시보드
+           2. 교사 대시보드
            ================================================================ -->
       <section id="view-teacher-dashboard" class="teacher-dashboard hidden">
         <!-- 좌측: 내 수업코드 목록 -->
@@ -189,16 +155,10 @@
           </div>
 
           <div style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:14px; line-height:1.5;">
-            수업을 클릭하면 해당 클래스룸 학생들의 크롬북 우측 상단에 인공지능 신호등이 <strong>항상 위에 고정</strong>됩니다.
+            수업을 선택하는 순간 해당 클래스룸 학생들의 크롬북 우측 상단에 인공지능 신호등이 <strong>항상 위에 고정</strong>됩니다.
           </div>
 
           <div id="teacherClassList" class="class-list"></div>
-
-          <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border-color); display:flex; flex-direction:column; gap:8px;">
-            <button id="openStudentPreviewBtn" class="btn btn-secondary" type="button" style="width:100%; font-size:0.84rem; padding:10px;">
-              🧑‍💻 새 탭에서 학생 화면 테스트
-            </button>
-          </div>
         </aside>
 
         <!-- 우측: 인공지능 신호등 & 타이머 실시간 제어 스테이지 -->
@@ -295,108 +255,15 @@
             <div style="margin-top:24px; padding-top:18px; border-top:1px solid var(--border-color);">
               <div style="display:flex; align-items:center; justify-content:space-between;">
                 <span style="font-size:0.9rem; font-weight:700;">👥 실시간 접속 학생 (<span id="connectedStudentCount">0</span>명)</span>
-                <span style="font-size:0.76rem; color:var(--text-muted);">최근 60초 이내 활성 기준</span>
+                <span style="font-size:0.76rem; color:var(--text-muted);">학생 크롬북 앱 자동 연결 기준</span>
               </div>
               <div id="studentRosterList" class="student-roster"></div>
             </div>
           </div>
         </section>
       </section>
-
-      <!-- ================================================================
-           4. 학생 최초 등록 화면 (학번 4자리, 이름)
-           ================================================================ -->
-      <section id="view-student-auth" class="glass-card auth-card hidden">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
-          <button id="backFromStudentAuth" class="icon-btn" type="button">← 뒤로</button>
-          <span class="class-badge" style="background:var(--google-green-soft); color:var(--google-green);">학생 전용</span>
-        </div>
-
-        <h2 style="margin:0 0 6px; font-size:1.5rem; font-weight:800;">학생 정보 등록</h2>
-        <p style="margin:0 0 22px; font-size:0.88rem; color:var(--text-secondary); line-height:1.5;">
-          최초 1회만 등록하면 이후 로그인 없이 선생님의 수업 신호등이 자동으로 실행됩니다.
-        </p>
-
-        <form id="studentRegisterForm" style="display:flex; flex-direction:column; gap:15px;">
-          <div class="field-group">
-            <label class="field-label" for="studentNumberInput">학번 (4자리 숫자)</label>
-            <input id="studentNumberInput" class="field-input" type="text" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="예: 2105 (2학년 1반 5번)" required>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="studentNameInput">이름</label>
-            <input id="studentNameInput" class="field-input" type="text" placeholder="예: 김민수" required>
-          </div>
-          <div id="studentRegError" class="field-error"></div>
-          <button class="btn btn-success" type="submit" style="width:100%; padding:13px;">등록 완료</button>
-        </form>
-      </section>
-
-      <!-- ================================================================
-           5. 학생 대시보드 (자동 실행 대기 + 수업코드 관리 + 항상 위 위젯)
-           ================================================================ -->
-      <section id="view-student-dashboard" class="hidden" style="max-width:760px; width:100%; margin:0 auto; display:flex; flex-direction:column; gap:20px;">
-        <div class="glass-card" style="padding:26px;">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px;">
-            <div>
-              <span class="class-badge" style="background:var(--google-green-soft); color:var(--google-green); margin-bottom:6px;">자동 연동 활성</span>
-              <h2 id="studentWelcomeTitle" style="margin:4px 0 0; font-size:1.45rem; font-weight:800;">2105 홍길동 학생</h2>
-              <p style="margin:4px 0 0; font-size:0.86rem; color:var(--text-secondary);">
-                선생님이 수업을 시작하면 로그인 없이 우측 상단에 인공지능 신호등이 자동으로 고정됩니다.
-              </p>
-            </div>
-            <button id="openStudentAddCodeBtn" class="add-code-icon-btn" type="button" style="background:#34a853;">
-              <span style="font-size:1.05rem; line-height:1;">＋</span>
-              <span>수업코드 추가</span>
-            </button>
-          </div>
-
-          <div id="studentStatusBox" style="padding:16px 18px; border-radius:18px; background:var(--surface-subtle); border:1px solid var(--border-color); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <span id="studentStatusEmoji" style="font-size:1.5rem;">⏳</span>
-              <div>
-                <div id="studentStatusHeadline" style="font-weight:700; font-size:0.95rem;">선생님의 수업 시작을 기다리고 있어요</div>
-                <div id="studentStatusSub" style="font-size:0.8rem; color:var(--text-secondary);">등록된 수업코드를 실시간으로 감시 중입니다.</div>
-              </div>
-            </div>
-            <button id="openPipWidgetBtn" class="btn btn-primary hidden" type="button" style="padding:9px 15px; font-size:0.84rem;">
-              📌 항상 위 독립 창(PiP) 띄우기
-            </button>
-          </div>
-        </div>
-
-        <div class="glass-card" style="padding:24px;">
-          <div class="panel-header">
-            <h3 class="panel-title">🏫 내가 등록한 클래스룸 수업코드</h3>
-          </div>
-          <div id="studentClassCodeList" class="class-list"></div>
-        </div>
-      </section>
     </main>
   </div>
-
-  <!-- ================================================================
-       학생 웹앱 우측 상단 "항상 위에 고정" 3D 신호등 위젯
-       ================================================================ -->
-  <aside id="studentFloatingWidget" class="student-floating-widget hidden" aria-live="polite">
-    <div style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:6px;">
-      <span id="widgetClassBadge" class="class-badge" style="font-size:0.7rem; padding:2px 8px;">201 · 정보</span>
-      <span class="live-pulse" title="실시간 연동 중"></span>
-    </div>
-
-    <div class="traffic-body" role="group" aria-label="학생 인공지능 신호등">
-      <div id="studentRedLight" class="light red" aria-label="빨간불"></div>
-      <div id="studentYellowLight" class="light yellow" aria-label="노란불"></div>
-      <div id="studentGreenLight" class="light green" aria-label="초록불"></div>
-    </div>
-
-    <div id="widgetLightLabel" style="font-size:0.75rem; font-weight:700; text-align:center; line-height:1.35; color:var(--text-primary);">
-      수업 대기 중
-    </div>
-
-    <div id="widgetTimerDisplay" style="font-size:1.35rem; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:0.04em; padding:4px 12px; border-radius:12px; background:var(--surface-subtle); width:100%; text-align:center;">
-      00:00
-    </div>
-  </aside>
 
   <!-- ================================================================
        모달 1: 교사용 수업코드 추가 모달
@@ -438,37 +305,7 @@
   </div>
 
   <!-- ================================================================
-       모달 2: 학생용 수업코드 추가 모달
-       ================================================================ -->
-  <div id="studentAddCodeModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-        <span class="class-badge" style="background:var(--google-green-soft); color:var(--google-green);">학생 수업코드 등록</span>
-        <button id="closeStudentAddCodeModal" class="delete-class-btn" type="button" aria-label="닫기">✕</button>
-      </div>
-      <h3 style="margin:0 0 8px; font-size:1.22rem; font-weight:800; line-height:1.4;">
-        클래스룸의 수업코드를 입력해주세요.
-      </h3>
-      <p style="margin:0 0 18px; font-size:0.84rem; color:var(--text-secondary);">
-        선생님이 안내해 주신 Google 클래스룸 수업코드를 입력하면 자동으로 연동됩니다.
-      </p>
-
-      <form id="studentAddCodeForm" style="display:flex; flex-direction:column; gap:14px;">
-        <div class="field-group">
-          <label class="field-label" for="studentClassCodeInput">클래스룸 수업코드</label>
-          <input id="studentClassCodeInput" class="field-input" type="text" placeholder="예: abc1234" required autocomplete="off">
-        </div>
-        <div id="studentAddCodeError" class="field-error"></div>
-        <div style="display:flex; gap:10px; margin-top:4px;">
-          <button id="cancelStudentAddCodeBtn" class="btn btn-secondary" type="button" style="flex:1;">취소</button>
-          <button class="btn btn-success" type="submit" style="flex:1.4;">추가하기</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ================================================================
-       모달 3: 교사용 타이머 종료 알림 모달
+       모달 2: 교사용 타이머 종료 알림 모달
        ================================================================ -->
   <div id="teacherTimeUpModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
     <div class="modal-card" style="text-align:center;">
@@ -486,7 +323,7 @@
   </div>
 
   <!-- ================================================================
-       모달 4: Firebase 실시간 연결 설정 모달
+       모달 3: Firebase 실시간 연결 설정 모달
        ================================================================ -->
   <div id="syncSettingsModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
@@ -496,41 +333,19 @@
       </div>
       <h3 style="margin:0 0 8px; font-size:1.2rem; font-weight:800;">Firebase Realtime Database 연결</h3>
       <p style="margin:0 0 16px; font-size:0.83rem; color:var(--text-secondary); line-height:1.55;">
-        교사 PC와 학생 크롬북을 서로 다른 기기에서 실시간 연동하려면 Firebase Realtime Database URL을 입력하세요. 비워두면 같은 브라우저에서 테스트할 수 있는 <strong>로컬 데모 모드</strong>로 동작합니다.
+        교사 웹사이트와 학생 크롬북 확장 앱이 통신할 Firebase Realtime Database URL을 설정합니다.
       </p>
       <form id="syncSettingsForm" style="display:flex; flex-direction:column; gap:12px;">
         <div class="field-group">
           <label class="field-label" for="firebaseUrlInput">Database URL</label>
-          <input id="firebaseUrlInput" class="field-input" type="url" placeholder="https://프로젝트-default-rtdb.asia-southeast1.firebasedatabase.app">
+          <input id="firebaseUrlInput" class="field-input" type="url" placeholder="https://프로젝트-default-rtdb.firebaseio.com">
         </div>
         <div id="syncSettingsError" class="field-error"></div>
         <div style="display:flex; gap:8px;">
-          <button id="resetToLocalDemoBtn" class="btn btn-secondary" type="button" style="flex:1;">로컬 데모</button>
+          <button id="resetToDefaultConfigBtn" class="btn btn-secondary" type="button" style="flex:1;">기본값 복원</button>
           <button class="btn btn-primary" type="submit" style="flex:1.4;">연결 테스트 및 저장</button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- ================================================================
-       학생 전체화면 강제 잠금 오버레이 ("시간이 종료되었습니다")
-       ================================================================ -->
-  <div id="studentLockOverlay" class="student-lock-fullscreen hidden" role="alertdialog" aria-modal="true">
-    <div class="lock-card">
-      <div class="lock-icon">⏰</div>
-      <div style="display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:9999px; background:rgba(234,67,53,0.22); border:1px solid rgba(234,67,53,0.5); color:#fca5a5; font-size:0.84rem; font-weight:700; margin-bottom:18px;">
-        🔒 화면이 고정되었습니다
-      </div>
-      <h1 style="margin:0 0 14px; font-size:clamp(2rem, 5vw, 3rem); font-weight:800; letter-spacing:-0.02em; color:#ffffff;">
-        시간이 종료되었습니다
-      </h1>
-      <p id="studentLockMeta" style="margin:0 0 24px; font-size:1.05rem; color:#cbd5e1; line-height:1.6;">
-        활동을 멈추고 선생님의 안내를 기다려 주세요.<br>
-        선생님이 잠금을 해제하면 자동으로 화면이 열립니다.
-      </p>
-      <div style="font-size:0.84rem; color:#94a3b8; padding-top:16px; border-top:1px solid rgba(148,163,184,0.2);">
-        인공지능 신호등 · 수업 통제 모드 작동 중
-      </div>
     </div>
   </div>
 
